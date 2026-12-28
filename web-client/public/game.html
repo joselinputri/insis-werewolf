@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Werewolf — In the Village</title>
+  <meta name="description" content="The werewolf game is in progress. Survive the night. Find the wolves. Trust no one." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="game-body">
+
+  <!-- Atmospheric Background -->
+  <div class="bg-layer">
+    <div class="fog fog-1"></div>
+    <div class="fog fog-2"></div>
+    <div class="phase-overlay" id="phase-overlay"></div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header class="game-hud">
+    <div class="hud-left">
+      <div class="hud-logo">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M12 2l2.5 5.5L21 9l-4.5 4.5 1 6.5L12 17l-5.5 3-1-6.5L1 9l6.5-1.5z" fill="#8b0000" stroke="#ff1e4d" stroke-width="0.5"/>
+        </svg>
+        <span>WEREWOLF</span>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="phase-badge" id="phase-badge">
+        <span class="phase-icon" id="phase-icon"><!-- injected --></span>
+        <span class="phase-label" id="phase-label">Gathering</span>
+        <span class="day-count" id="day-count"></span>
+        <span class="phase-timer" id="phase-timer" style="margin-left: 12px; font-weight: 700; color: #ffeb3b; font-size: 1.1em; letter-spacing: 1px;"></span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="self-info" id="self-info">
+        <span class="self-name" id="self-name">—</span>
+        <div class="self-role-badge" id="self-role-badge">
+          <span class="self-role-icon" id="self-role-icon"><!-- icon --></span>
+          <span class="self-role-text" id="self-role-text">?</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Layout -->
+  <main class="game-layout">
+
+    <!-- LEFT: Player Panel -->
+    <aside class="player-panel" id="player-panel">
+      <div class="panel-header">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="8" r="4" stroke="#e8d5b7" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#e8d5b7" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Villagers</span>
+        <span class="alive-count" id="alive-count">0 Alive</span>
+      </div>
+      <div class="player-list" id="game-player-list">
+        <!-- Players filled dynamically -->
+      </div>
+    </aside>
+
+    <!-- CENTER: Narrator + Phase -->
+    <section class="center-area">
+
+      <!-- Phase Indicator (big animated icon) -->
+      <div class="phase-display" id="phase-display">
+        <div class="phase-icon-large" id="phase-icon-large">
+          <!-- Moon / Sun SVG injected by JS -->
+        </div>
+        <div class="phase-title" id="phase-title">THE VILLAGE AWAKENS</div>
+      </div>
+
+      <!-- AI Narrator Panel -->
+      <div class="narrator-panel" id="narrator-panel">
+        <div class="narrator-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2c5.5 0 10 4.5 10 10s-4.5 10-10 10S2 17.5 2 12 6.5 2 12 2z" stroke="#ffaa00" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="#ffaa00" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>The Narrator Speaks</span>
+        </div>
+        <div class="narrator-text" id="narrator-text">
+          <span class="narrator-cursor">|</span>
+        </div>
+      </div>
+
+      <!-- Voting Panel (visible only during DAY) -->
+      <div class="vote-panel" id="vote-panel" style="display:none">
+        <div class="vote-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" stroke="#ffaa00" stroke-width="1.5"/></svg>
+          <span>Vote — Lynch the Wolf</span>
+        </div>
+        <div class="vote-targets" id="vote-targets">
+          <!-- Target buttons injected dynamically -->
+        </div>
+        <div class="vote-status" id="vote-status"></div>
+      </div>
+
+      <!-- Werewolf Kill Panel (NIGHT only, wolves only) -->
+      <div class="wolf-panel" id="wolf-panel" style="display:none">
+        <div class="vote-header wolf-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M12 2l2 5H20l-5 3.5 2 5.5-5-3.5-5 3.5 2-5.5L4 7h6z" fill="#8b0000" stroke="#ff1e4d" stroke-width="1"/>
+          </svg>
+          <span>Choose Your Prey</span>
+        </div>
+        <div class="vote-targets" id="wolf-targets"></div>
+        <div class="vote-status" id="wolf-status"></div>
+      </div>
+
+      <!-- Seer Reveal Panel (NIGHT only, seer only) -->
+      <div class="seer-panel" id="seer-panel" style="display:none">
+        <div class="vote-header seer-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M12 4C7 4 2.73 7.11 1 12c1.73 4.89 6 8 11 8s9.27-3.11 11-8c-1.73-4.89-6-8-11-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z" fill="#a080ff"/>
+          </svg>
+          <span>Seek the Truth</span>
+        </div>
+        <div class="vote-targets" id="seer-targets"></div>
+        <div class="vote-status" id="seer-status"></div>
+      </div>
+
+      <!-- Doctor Heal Panel (NIGHT only, doctor only) -->
+      <div class="doctor-panel" id="doctor-panel" style="display:none">
+        <div class="vote-header doctor-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3v3z" fill="#40ffe0"/>
+          </svg>
+          <span>Doctor's Protection</span>
+        </div>
+        <div class="vote-targets" id="doctor-targets"></div>
+        <div class="vote-status" id="doctor-status"></div>
+      </div>
+
+      <!-- Villager Night Panel (NIGHT only, non-special roles) -->
+      <div class="villager-night-panel" id="villager-night-panel" style="display:none">
+        <div class="vote-header villager-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-2-12h4v8h-4z" fill="#a89070"/>
+          </svg>
+          <span>Stay Hidden</span>
+        </div>
+        <div class="villager-wait-text">
+          Close your eyes. Wait for the morning to come. Pray you survive the night.
+        </div>
+      </div>
+
+      <!-- The Arcane Grimoire / Village Chronicles -->
+      <div class="chronicles-container">
+        <div class="chronicles-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#a080ff" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20"/></svg>
+          THE VILLAGE CHRONICLES
+        </div>
+        <div class="chronicles-log" id="chronicles-log">
+          <div class="chronicle-entry system-entry">
+            <span class="chronicle-time">✦</span>
+            <span class="chronicle-text" style="color: #666; font-style: italic;">The ink sets onto the parchment... The history of this village shall be recorded here.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="bottom-action-bar">
+        <div class="action-bar-content">
+          <div class="lore-hint" style="color:#d0d0d0; font-size: 0.85rem; letter-spacing: 1px;">"When shadows lengthen, true monsters are revealed."</div>
+          <button class="btn-exit" onclick="exitGame()">
+            Leave the Village
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: Chat Panel -->
+    <aside class="chat-panel">
+      <div class="panel-header">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="#e8d5b7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Village Whispers</span>
+        <span class="chat-channel-indicator" id="chat-channel">PUBLIC</span>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <!-- Messages filled dynamically -->
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <input
+            type="text"
+            id="chat-input"
+            class="chat-input"
+            placeholder="Speak your truth..."
+            maxlength="200"
+            autocomplete="off"
+          />
+          <button class="chat-send-btn" id="chat-send-btn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="#ff1e4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- GAME OVER OVERLAY -->
+  <div class="game-over-overlay" id="game-over-overlay" style="display:none">
+    <div class="game-over-content">
+      <div class="game-over-icon" id="game-over-icon"></div>
+      <h2 class="game-over-title" id="game-over-title">— GAME OVER —</h2>
+      <p class="game-over-winner" id="game-over-winner"></p>
+      <p class="game-over-narration" id="game-over-narration"></p>
+      <div class="final-roles" id="final-roles"></div>
+      <button class="btn-primary" id="return-lobby-btn" style="display:none;" onclick="returnToLobby()">
+        <span class="btn-text">Return to Village</span>
+        <span class="btn-glow"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ROLE REVEAL MODAL -->
+  <div class="role-modal" id="role-modal" style="display:none">
+    <div class="role-modal-content">
+      <div class="role-modal-icon" id="role-modal-icon"></div>
+      <h2 class="role-modal-title">Your Destiny</h2>
+      <div class="role-modal-name" id="role-modal-name"></div>
+      <p class="role-modal-text" id="role-modal-text"></p>
+      <button class="btn-primary" onclick="closeRoleModal()">
+        <span class="btn-text">Accept My Fate</span>
+        <span class="btn-glow"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ERROR TOAST -->
+  <div class="error-toast" id="error-toast" style="display:none">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2L2 19h20L12 2z" stroke="#ff1e4d" stroke-width="1.5"/><path d="M12 9v5M12 16h.01" stroke="#ff1e4d" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span id="error-toast-text"></span>
+  </div>
+
+  <!-- OVERLAYS AUDIO -->
+  <div id="audio-overlay" class="audio-overlay" style="display:none;"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

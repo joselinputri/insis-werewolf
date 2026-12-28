@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Werewolf — The Village of Shadows</title>
+  <meta name="description" content="Enter the village shrouded in darkness. Can you survive the night? A gothic horror social deduction game." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body class="landing-body">
+
+  <!-- BACKGROUND EFFECTS -->
+  <div class="fog-layer fog-1"></div>
+  <div class="fog-layer fog-2"></div>
+  <div class="ambient-light"></div>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Main Landing Container -->
+  <main class="landing-container">
+
+    <!-- Game Title -->
+    <header class="landing-header">
+      <div id="main-logo-box" style="text-align: center; display: flex; justify-content: center; margin-bottom: 10px;">
+        <!-- Logo injected by app.js -->
+      </div>
+      <h1 class="game-title">
+        <span class="title-main">WEREWOLF</span>
+        <span class="title-sub">The Village of Shadows</span>
+      </h1>
+      <div class="title-divider">
+        <span class="divider-line"></span>
+        <span class="divider-diamond"></span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="tagline">"In the darkness, every neighbor is a suspect. Every shadow hides a monster."</p>
+    </header>
+
+    <!-- Join Form -->
+    <section class="join-section" id="join-section">
+      <div class="join-card">
+        <div class="join-card-header">
+          <span class="join-card-title">Enter the Village</span>
+        </div>
+        
+        <div class="form-group">
+          <label for="player-name" class="form-label">Your Name, Traveler</label>
+          <div class="input-wrapper">
+            <input 
+              type="text" 
+              id="player-name" 
+              class="form-input" 
+              placeholder="Enter your name..." 
+              maxlength="20"
+              autocomplete="off"
+            />
+            <div class="input-glow"></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="join-btn" onclick="handleJoin()">
+          <span class="btn-text">Enter the Village</span>
+          <span class="btn-glow"></span>
+        </button>
+
+        <div class="error-box" id="error-box" style="display:none">
+          <span class="error-icon">
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 2L2 19h20L12 2z" stroke="#ff1e4d" stroke-width="1.5"/><path d="M12 9v5M12 16h.01" stroke="#ff1e4d" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span id="error-text">Error message</span>
+        </div>
+
+        <!-- Connecting indicator -->
+        <div class="connecting-indicator" id="connecting" style="display:none">
+          <div class="spinner"></div>
+          <span>Connecting to the village...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lobby Section (after join) -->
+    <section class="lobby-section" id="lobby-section" style="display:none">
+      <div class="lobby-card">
+        <div class="lobby-header">
+          <span class="lobby-title">The Gathering</span>
+          <span class="player-count-badge" id="player-count">1 Soul</span>
+        </div>
+
+        <!-- Wave indicator for host -->
+        <div class="host-notice" id="host-notice" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#ffaa00" opacity="0.9"/></svg>
+          You are the Host — Start the game when ready
+        </div>
+
+        <div class="player-roster" id="player-roster">
+          <!-- Players filled dynamically -->
+        </div>
+
+        <div class="lobby-actions">
+          <button class="btn-primary" id="start-btn" onclick="handleStart()" style="display:none">
+            <span class="btn-text">Begin the Ritual</span>
+            <span class="btn-glow"></span>
+          </button>
+          <p class="waiting-text" id="waiting-text">
+            Waiting for the host to begin...
+          </p>
+          <p class="min-players-text">Minimum 4 players required to start</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Create floating particles
+    (function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          width: ${1 + Math.random() * 3}px;
+          height: ${1 + Math.random() * 3}px;
+          animation-delay: ${Math.random() * 8}s;
+          animation-duration: ${4 + Math.random() * 6}s;
+          opacity: ${0.1 + Math.random() * 0.4};
+        `;
+        container.appendChild(p);
+      }
+    })();
+  </script>
+</body>
+</html>
